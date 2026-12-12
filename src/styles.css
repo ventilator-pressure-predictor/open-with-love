@@ -1358,12 +1358,11 @@ footer a:hover { color: #fff; }
 .wall-slider p { color: #352027; }
 .wall-slider .memory-controls button { border-color: #ba506b; color: #8f1835; }
 .wall-hint { color: #895f6a; }
-.sound-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 9px 13px; border: 1px solid #f3b7c6a6; border-radius: 999px; background: #17111591; color: #fff8fa; cursor: pointer; transition: background .22s,border-color .22s,box-shadow .22s,transform .22s; }
+.sound-button { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 1px solid #f3b7c6a6; border-radius: 50%; background: #17111591; color: #fff8fa; cursor: pointer; transition: background .22s,border-color .22s,box-shadow .22s,transform .22s; }
 .sound-button svg { color: #f1a2b7; }
 .sound-button:hover,.sound-button.is-playing { border-color: #f1a1b7; background: #8f18358c; box-shadow: 0 0 24px #ed789b35; }
-.sound-button:active { transform: scale(.97); }
 .sound-button:focus-visible,.surprise-button:focus-visible,.promise-button:focus-visible,.envelope-wrap:focus-visible,.memory-controls button:focus-visible,.lightbox-close:focus-visible,.lightbox-arrow:focus-visible { outline-color: #e77595; }
 .ambient-sparkles span { background: #f1a1b7; }
 .ambient-sparkles i { background: #c2325550; }
 .heart-balloon { color: var(--balloon-color); }
-@media (max-width: 760px) { .sound-button { padding: 8px 10px; gap: 6px; } }
+@media (max-width: 760px) { .sound-button { width: 38px; height: 38px; padding: 0; } }

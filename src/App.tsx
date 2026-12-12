@@ -162,7 +162,6 @@ function SoundToggle({ soundOn, toggleSound }: SoundToggleProps) {
   return (
     <button className={`sound-button ${soundOn ? 'is-playing' : ''}`} onClick={toggleSound} aria-label={soundOn ? 'Pause the romantic piano tune' : 'Play the romantic piano tune'} aria-pressed={soundOn} title={soundOn ? 'Pause romantic piano' : 'Play romantic piano'}>
       {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
-      <span>{soundOn ? 'Music on' : 'Play music'}</span>
     </button>
   )
 }
