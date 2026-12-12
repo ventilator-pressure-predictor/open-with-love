@@ -392,7 +392,7 @@ function App() {
           </section>
 
           <section className="closing section-pad" data-reveal>
-            <div className="closing-photo-wrap"><div className="closing-glow" /><img src={memory21} alt="A photograph from Chaitali and Siddhesh’s photo collection" loading="lazy" /><span className="closing-photo-caption">MY FAVOURITE PLACE IS WITH YOU</span></div>
+            <div className="closing-photo-wrap"><div className="closing-glow" /><img src={memory13} alt="A photograph from Chaitali and Siddhesh’s photo collection" loading="lazy" /><span className="closing-photo-caption">MY FAVOURITE PLACE IS WITH YOU</span></div>
             <div className="closing-copy"><span className="closing-overline">MY ONE, MY ALWAYS</span><h2>I love you,<br /><em>Chaitali.</em></h2><p>Today, tomorrow, and all the days<br className="desktop-break" /> we haven’t lived yet.</p><div className="closing-signature"><span>Forever yours,</span><strong>Siddhesh</strong></div><div className="closing-heart"><Heart size={17} fill="currentColor" /></div></div>
           </section>
 
