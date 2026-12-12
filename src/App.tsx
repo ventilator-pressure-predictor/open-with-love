@@ -108,6 +108,61 @@ const reasons = [
 ]
 
 const balloonColors = ['#d6a7a0', '#c18a82', '#ead5bb', '#b87778', '#ddc3ab']
+const tuneTempo = 72
+const tuneBeat = 60 / tuneTempo
+const tunePhraseSeconds = tuneBeat * 16
+const tuneBars = [
+  { chord: [48, 55, 59, 64], bass: 36, melody: [76, 79, 83, 79, 76, 79, 84, 83] },
+  { chord: [45, 52, 55, 60], bass: 33, melody: [69, 72, 76, 79, 76, 72, 69, 67] },
+  { chord: [41, 48, 52, 57], bass: 29, melody: [69, 72, 76, 72, 69, 72, 77, 76] },
+  { chord: [43, 50, 55, 59], bass: 31, melody: [67, 71, 74, 81, 79, 74, 71, 67] },
+]
+
+function scheduleRomanticPhrase(context: AudioContext, master: GainNode) {
+  const start = context.currentTime + 0.08
+  const playNote = (midi: number, at: number, length: number, volume: number) => {
+    const frequency = 440 * 2 ** ((midi - 69) / 12)
+    const envelope = context.createGain()
+    envelope.gain.setValueAtTime(0.0001, at)
+    envelope.gain.exponentialRampToValueAtTime(volume, at + 0.025)
+    envelope.gain.exponentialRampToValueAtTime(volume * 0.22, at + 0.16)
+    envelope.gain.exponentialRampToValueAtTime(0.0001, at + length)
+    const warmFilter = context.createBiquadFilter()
+    warmFilter.type = 'lowpass'
+    warmFilter.frequency.value = 4200
+    warmFilter.Q.value = 0.6
+    envelope.connect(warmFilter)
+    warmFilter.connect(master)
+
+    const fundamental = context.createOscillator()
+    fundamental.type = 'triangle'
+    fundamental.frequency.setValueAtTime(frequency, at)
+    fundamental.connect(envelope)
+    fundamental.start(at)
+    fundamental.stop(at + length + 0.025)
+
+    const overtoneGain = context.createGain()
+    overtoneGain.gain.value = 0.18
+    overtoneGain.connect(envelope)
+    const overtone = context.createOscillator()
+    overtone.type = 'sine'
+    overtone.frequency.setValueAtTime(frequency * 2, at)
+    overtone.connect(overtoneGain)
+    overtone.start(at)
+    overtone.stop(at + length + 0.025)
+  }
+
+  tuneBars.forEach((bar, barIndex) => {
+    const barStart = start + barIndex * 4 * tuneBeat
+    bar.chord.forEach((note, index) => playNote(note, barStart + index * 0.012, 3.45 * tuneBeat, 0.075))
+    playNote(bar.bass, barStart, 2.2 * tuneBeat, 0.09)
+    playNote(bar.bass + 12, barStart + 2 * tuneBeat, 1.6 * tuneBeat, 0.045)
+    bar.melody.forEach((note, index) => {
+      const at = barStart + index * 0.5 * tuneBeat
+      playNote(note, at, (index === 3 || index === 7 ? 0.68 : 0.43) * tuneBeat, index % 2 === 0 ? 0.12 : 0.09)
+    })
+  })
+}
 
 type OpeningSequenceProps = { onComplete: () => void }
 
@@ -160,9 +215,9 @@ type SoundToggleProps = { soundOn: boolean; toggleSound: () => void }
 
 function SoundToggle({ soundOn, toggleSound }: SoundToggleProps) {
   return (
-    <button className="sound-button" onClick={toggleSound} aria-label={soundOn ? 'Turn music off' : 'Turn music on'} aria-pressed={soundOn}>
+    <button className={`sound-button ${soundOn ? 'is-playing' : ''}`} onClick={toggleSound} aria-label={soundOn ? 'Pause the romantic piano tune' : 'Play the romantic piano tune'} aria-pressed={soundOn} title={soundOn ? 'Pause romantic piano' : 'Play romantic piano'}>
       {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
-      <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
+      <span>{soundOn ? 'Music on' : 'Play music'}</span>
     </button>
   )
 }
@@ -195,25 +250,68 @@ function App() {
   const [surpriseKey, setSurpriseKey] = useState(0)
   const [showSurprise, setShowSurprise] = useState(false)
   const [promiseRevealed, setPromiseRevealed] = useState(false)
-  const audioRef = useRef<HTMLAudioElement>(null)
+  const audioContextRef = useRef<AudioContext | null>(null)
+  const audioMasterRef = useRef<GainNode | null>(null)
+  const musicLoopRef = useRef<number | undefined>(undefined)
+  const musicSuspendRef = useRef<number | undefined>(undefined)
   const surpriseTimer = useRef<number | undefined>(undefined)
   const reduceMotion = useReducedMotion()
 
   const ambience = useMemo(() => ({ particles: 18, petals: 9 }), [])
   const toggleSound = useCallback(async () => {
-    if (!audioRef.current) return
     if (soundOn) {
-      audioRef.current.pause()
+      window.clearInterval(musicLoopRef.current)
+      const context = audioContextRef.current
+      const master = audioMasterRef.current
+      if (context && master) {
+        const now = context.currentTime
+        master.gain.cancelScheduledValues(now)
+        master.gain.setValueAtTime(master.gain.value, now)
+        master.gain.linearRampToValueAtTime(0, now + 0.09)
+        musicSuspendRef.current = window.setTimeout(() => { void context.suspend() }, 140)
+      }
       setSoundOn(false)
       return
     }
     try {
-      await audioRef.current.play()
+      let context = audioContextRef.current
+      if (!context) {
+        context = new AudioContext()
+        const master = context.createGain()
+        master.gain.value = 0
+        const compressor = context.createDynamicsCompressor()
+        compressor.threshold.value = -12
+        compressor.knee.value = 18
+        compressor.ratio.value = 5
+        compressor.attack.value = 0.004
+        compressor.release.value = 0.28
+        master.connect(compressor)
+        compressor.connect(context.destination)
+        audioContextRef.current = context
+        audioMasterRef.current = master
+      }
+      window.clearTimeout(musicSuspendRef.current)
+      await context.resume()
+      const master = audioMasterRef.current
+      if (!master) throw new Error('Audio output is unavailable')
+      const now = context.currentTime
+      master.gain.cancelScheduledValues(now)
+      master.gain.setValueAtTime(master.gain.value, now)
+      master.gain.linearRampToValueAtTime(0.62, now + 0.45)
+      scheduleRomanticPhrase(context, master)
+      window.clearInterval(musicLoopRef.current)
+      musicLoopRef.current = window.setInterval(() => scheduleRomanticPhrase(context!, master), tunePhraseSeconds * 1000)
       setSoundOn(true)
     } catch {
       setSoundOn(false)
     }
   }, [soundOn])
+
+  useEffect(() => () => {
+    window.clearInterval(musicLoopRef.current)
+    window.clearTimeout(musicSuspendRef.current)
+    void audioContextRef.current?.close()
+  }, [])
 
   useEffect(() => {
     if (!contentMounted) return
@@ -271,7 +369,6 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="relative z-0 min-h-screen selection:bg-rose/30 selection:text-ink">
-      <audio ref={audioRef} loop preload="none" src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_946b28f9c2.mp3?filename=romantic-piano-124011.mp3" />
       {!contentMounted && <OpeningSequence onComplete={() => setContentMounted(true)} />}
 
       {contentMounted && (
