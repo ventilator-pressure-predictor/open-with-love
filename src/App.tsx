@@ -407,7 +407,7 @@ function App() {
             <div className="letter-heading"><span className="section-kicker"><span>06</span><i /> OPEN WHENEVER YOU NEED A REMINDER</span><h2>A note for <em>you.</em></h2><p>There’s a little more I wanted you to know.</p></div>
             <button className={`envelope-wrap ${opened ? 'opened' : ''}`} onClick={() => setOpened((value) => !value)} aria-label={opened ? 'Fold the letter' : 'Open the sealed love letter'} aria-expanded={opened}>
               <div className="envelope-shadow" />
-              <motion.div className="letter-card" animate={{ y: opened ? -145 : 0 }} transition={{ duration: reduceMotion ? 0 : 0.9, ease: [0.2, 0.75, 0.2, 1] }}>
+              <motion.div className="letter-card" animate={{ y: opened ? -180 : 0, scale: opened ? 1 : 0.72 }} transition={{ duration: reduceMotion ? 0 : 0.9, ease: [0.2, 0.75, 0.2, 1] }}>
                 <p className="letter-date">TO MY CHAITU</p><p className="letter-greeting">My love,</p>
                 {letterText.map((line, index) => <motion.p key={line} className="letter-text" initial={false} animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 8 }} transition={{ duration: reduceMotion ? 0 : 0.4, delay: opened ? 0.45 + index * 0.2 : 0 }}>{line}</motion.p>)}
                 <p className="letter-sign">With all my heart,<br /><span>Siddhesh</span></p><span className="letter-heart"><Heart size={14} fill="currentColor" /></span>
