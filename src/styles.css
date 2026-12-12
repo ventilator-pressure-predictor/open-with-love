@@ -258,43 +258,32 @@ footer,
 }
 .orb {
   position: absolute;
-  border-radius: 50%;
-  filter: blur(0.2px);
+  height: auto;
+  stroke-width: 0.8;
 }
 .orb-one {
   width: 63%;
   aspect-ratio: 1;
   right: 10%;
   top: 12%;
-  background: radial-gradient(
-    circle at 36% 31%,
-    #d2a391 0,
-    #a1666a 29%,
-    #763b4b 63%,
-    #502532 100%
-  );
-  box-shadow: inset -28px -33px 70px #27171c99, 0 35px 85px #17131880;
+  color: #a45c70;
+  filter: drop-shadow(0 35px 35px #17131880);
 }
 .orb-two {
   width: 31%;
   aspect-ratio: 1;
   right: 57%;
   top: 45%;
-  background: radial-gradient(
-    circle at 34% 28%,
-    #d4b49b 0,
-    #ae7c75 37%,
-    #7a4650 75%
-  );
-  box-shadow: inset -15px -20px 40px #35212a77, 0 18px 45px #17131866;
+  color: #c18a82;
+  filter: drop-shadow(0 18px 20px #17131866);
 }
 .orb-three {
   width: 16%;
   aspect-ratio: 1;
   right: 17%;
   top: 68%;
-  background: radial-gradient(circle at 35% 28%, #e2c5a0, #b48477 45%, #77454c);
-  box-shadow: 0 15px 38px #17131866;
+  color: #e2a3a5;
+  filter: drop-shadow(0 15px 18px #17131866);
 }
 .orbit {
   position: absolute;

@@ -326,7 +326,7 @@ function App() {
               <a className="scroll-cue reveal-on-load delay-3" href="#letter"><span>SCROLL TO FEEL THE LOVE</span><ArrowDown size={14} /></a>
             </motion.div>
             <div className="hero-art" aria-hidden="true">
-              <div className="orb orb-one" /><div className="orb orb-two" /><div className="orb orb-three" />
+              <Heart className="orb orb-one" fill="currentColor" /><Heart className="orb orb-two" fill="currentColor" /><Heart className="orb orb-three" fill="currentColor" />
               <div className="orbit orbit-a" /><div className="orbit orbit-b" />
               <div className="hero-stamp"><span>ALWAYS</span><Heart size={15} fill="currentColor" /><span>YOURS</span></div>
             </div>
